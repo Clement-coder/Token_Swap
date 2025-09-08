@@ -7,7 +7,7 @@ contract FixedRateTokenSwap {
     IERC20 public tokenA;
     IERC20 public tokenB;
 
-    uint public rate = 3; // Example: 1 A = 3 B
+    uint public rate = 3; // 1 TokenA = 3 TokenB
 
     constructor(address _tokenA, address _tokenB) {
         tokenA = IERC20(_tokenA);
@@ -18,30 +18,17 @@ contract FixedRateTokenSwap {
         uint amountB = amountA * rate;
 
         require(tokenA.transferFrom(msg.sender, address(this), amountA), "TokenA transfer failed");
-        require(tokenB.balanceOf(address(this)) >= amountB, "Not enough TokenB in contract");
+        require(tokenB.balanceOf(address(this)) >= amountB, "Not enough TokenB");
 
         require(tokenB.transfer(msg.sender, amountB), "TokenB transfer failed");
     }
 
     function swapBToA(uint amountB) external {
-        uint amountA = amountB / rate;
+        uint amountA = amountB / rate; // reverse calculation
 
         require(tokenB.transferFrom(msg.sender, address(this), amountB), "TokenB transfer failed");
-        require(tokenA.balanceOf(address(this)) >= amountA, "Not enough TokenA in contract");
+        require(tokenA.balanceOf(address(this)) >= amountA, "Not enough TokenA");
 
         require(tokenA.transfer(msg.sender, amountA), "TokenA transfer failed");
-    }
-
-    function addLiquidity(uint amountA, uint amountB) external {
-        require(tokenA.transferFrom(msg.sender, address(this), amountA), "TokenA transfer failed");
-        require(tokenB.transferFrom(msg.sender, address(this), amountB), "TokenB transfer failed");
-    }
-
-    function withdrawLiquidity(uint amountA, uint amountB) external {
-        require(tokenA.balanceOf(address(this)) >= amountA, "Not enough TokenA");
-        require(tokenB.balanceOf(address(this)) >= amountB, "Not enough TokenB");
-
-        require(tokenA.transfer(msg.sender, amountA), "TokenA withdraw failed");
-        require(tokenB.transfer(msg.sender, amountB), "TokenB withdraw failed");
     }
 }
